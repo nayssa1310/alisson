@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html class="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<title>Inventario</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>tailwind.config = { theme: { extend: { colors: { "primary": "#137fec" }, fontFamily: { "display": ["Inter", "sans-serif"] } } } }</script>
+<style>body { font-family: 'Inter', sans-serif; background-color: #f6f7f8; }</style>
+</head>
+<body>
+<div class="flex min-h-screen w-full">
+    <aside class="w-64 bg-white border-r p-4 hidden md:flex flex-col fixed left-0 top-0 h-full z-10">
+        <h1 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">construction</span> Ferretería Alisson</h1>
+        <nav class="space-y-1 flex-1">
+            <a href="/home" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">dashboard</span> Inicio</a>
+            <a href="/productos" class="flex items-center gap-3 px-3 py-2 bg-primary/10 text-primary rounded-lg font-medium"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">inventory_2</span> Inventario</a>
+            <a href="/proveedores" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">groups</span> Proveedores</a>
+            <a href="/clientes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person_search</span> Clientes</a>
+            <a href="/usuarios" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person</span> Usuarios</a>
+            <a href="/ventas/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">shopping_cart</span> Ventas</a>
+            <a href="/compras/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">local_shipping</span> Ingresos</a>
+            <a href="/reportes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">bar_chart</span> Reportes</a>
+        </nav>
+        <div class="border-t pt-4 mt-auto"><a href="/logout" class="flex items-center gap-3 px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg transition"><span class="material-symbols-outlined">logout</span> Cerrar Sesión</a></div>
+    </aside>
+    <main class="flex-1 p-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between mb-6">
+                <h1 class="text-2xl font-bold text-gray-900">Inventario</h1>
+                <a href="/productos/nuevo" class="bg-primary text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-blue-600"><span class="material-symbols-outlined text-sm">add</span> Nuevo</a>
+            </div>
+            <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Producto</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Categoría</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Stock</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Precio</th>
+                            <th class="px-6 py-3 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <tr th:each="p : ${listaProductos}" class="hover:bg-gray-50">
+                            <td class="px-6 py-4 flex items-center gap-3">
+                                <div class="h-10 w-10 bg-gray-100 rounded flex-shrink-0 overflow-hidden">
+                                    <img th:if="${p.imagen != null}" th:src="@{'/uploads/' + ${p.imagen}}" class="w-full h-full object-cover">
+                                </div>
+                                <span class="font-medium text-gray-900" th:text="${p.nombre}"></span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="${p.categoria}"></td>
+                            <td class="px-6 py-4 text-sm font-bold" th:text="${p.stock}"></td>
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="'S/ ' + ${p.precio}"></td>
+                            <td class="px-6 py-4 text-right">
+                                <a th:href="@{/productos/editar/{id}(id=${p.idProducto})}" class="text-blue-600 mr-3 hover:underline">Editar</a>
+                                <a th:href="@{/productos/eliminar/{id}(id=${p.idProducto})}" class="text-red-600 hover:underline" onclick="return confirm('Borrar?')">Eliminar</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

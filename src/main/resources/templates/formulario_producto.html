@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html class="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<title>Gestionar Producto</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>tailwind.config = { theme: { extend: { colors: { "primary": "#137fec" }, fontFamily: { "display": ["Inter", "sans-serif"] } } } }</script>
+<style>body { font-family: 'Inter', sans-serif; background-color: #f6f7f8; } .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }</style>
+</head>
+<body>
+<div class="flex min-h-screen w-full">
+    <aside class="w-64 bg-white border-r p-4 hidden md:flex flex-col fixed left-0 top-0 h-full z-10">
+        <h1 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">construction</span> Ferretería Alisson</h1>
+        <nav class="space-y-1 flex-1">
+            <a href="/home" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">dashboard</span> Inicio</a>
+            <a href="/productos" class="flex items-center gap-3 px-3 py-2 bg-primary/10 text-primary rounded-lg font-medium"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">inventory_2</span> Inventario</a>
+            <a href="/proveedores" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">groups</span> Proveedores</a>
+            <a href="/clientes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person_search</span> Clientes</a>
+            <a href="/usuarios" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person</span> Usuarios</a>
+            <a href="/ventas/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">shopping_cart</span> Ventas</a>
+            <a href="/compras/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">local_shipping</span> Ingresos</a>
+            <a href="/reportes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">bar_chart</span> Reportes</a>
+        </nav>
+        <div class="border-t pt-4 mt-auto"><a href="/logout" class="flex items-center gap-3 px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg transition"><span class="material-symbols-outlined">logout</span> Cerrar Sesión</a></div>
+    </aside>
+    <main class="flex-1 p-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex justify-between mb-6">
+                <h1 class="text-2xl font-bold text-gray-900" th:text="${producto.idProducto != null ? 'Editar Producto' : 'Nuevo Producto'}">Producto</h1>
+                <a href="/productos" class="px-4 py-2 bg-gray-200 rounded-lg text-sm font-bold hover:bg-gray-300">Cancelar</a>
+            </div>
+            <form th:action="@{/productos/guardar}" th:object="${producto}" method="post" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <input type="hidden" th:field="*{idProducto}" />
+                
+                <div class="bg-white p-6 rounded-xl border shadow-sm">
+                    <div class="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden mb-4 relative">
+                        <img th:if="${producto.imagen != null}" th:src="@{'/uploads/' + ${producto.imagen}}" class="absolute w-full h-full object-cover">
+                        <span th:if="${producto.imagen == null}" class="material-symbols-outlined text-6xl text-gray-300">image</span>
+                    </div>
+                    <input type="file" name="file" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                </div>
+
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl border shadow-sm space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <input type="text" th:field="*{nombre}" class="w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Categoría</label>
+                        <select th:field="*{categoria}" class="w-full rounded-lg border-gray-300">
+                            <option value="Herramientas">Herramientas</option>
+                            <option value="Construcción">Construcción</option>
+                            <option value="Electricidad">Electricidad</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Stock</label>
+                            <input type="number" th:field="*{stock}" class="w-full rounded-lg border-gray-300" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Precio (S/)</label>
+                            <input type="number" step="0.10" th:field="*{precio}" class="w-full rounded-lg border-gray-300" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg font-bold hover:bg-blue-600 mt-4">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

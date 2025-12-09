@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html class="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<title>Reportes</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>tailwind.config = { theme: { extend: { colors: { "primary": "#137fec" }, fontFamily: { "display": ["Inter", "sans-serif"] } } } }</script>
+<style>body { font-family: 'Inter', sans-serif; background-color: #f6f7f8; } .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }</style>
+</head>
+<body>
+<div class="flex min-h-screen w-full">
+    <aside class="w-64 bg-white border-r p-4 hidden md:flex flex-col">
+        <h1 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">construction</span> Ferretería Alisson</h1>
+        <nav class="space-y-1 flex-1">
+            <a href="/home" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">dashboard</span> Inicio</a>
+            <a href="/productos" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">inventory_2</span> Inventario</a>
+            <a href="/proveedores" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">groups</span> Proveedores</a>
+            <a href="/clientes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person_search</span> Clientes</a>
+            <a href="/usuarios" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person</span> Usuarios</a>
+            <a href="/ventas/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">shopping_cart</span> Ventas</a>
+            <a href="/compras/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">local_shipping</span> Ingresos</a>
+            <a href="/reportes" class="flex items-center gap-3 px-3 py-2 bg-primary/10 text-primary rounded-lg font-medium"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bar_chart</span> Reportes</a>
+        </nav>
+        <div class="border-t pt-4 mt-auto">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg transition"><span class="material-symbols-outlined">logout</span> Cerrar Sesión</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between mb-8 items-end">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Reporte de Ventas</h1>
+                    <p class="text-sm text-gray-500">Movimientos históricos registrados.</p>
+                </div>
+                <a href="/reportes/exportar/excel" class="bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold flex items-center gap-2 hover:bg-green-700 shadow-sm transition">
+                    <span class="material-symbols-outlined">table_view</span> Descargar Excel
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Fecha</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Comprobante</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">Cliente</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase text-right">Total</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <tr th:each="v : ${ventas}" class="hover:bg-gray-50">
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="${#temporals.format(v.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="px-6 py-4 text-sm font-medium text-gray-900" th:text="${v.tipoComprobante}"></td>
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="${v.cliente != null ? v.cliente.nombre : 'Público General'}"></td>
+                            <td class="px-6 py-4 text-sm font-bold text-right" th:text="'S/ ' + ${v.montoTotal}"></td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">COMPLETADO</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

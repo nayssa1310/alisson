@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html class="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<title>Punto de Venta</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>tailwind.config = { theme: { extend: { colors: { "primary": "#137fec" }, fontFamily: { "display": ["Inter", "sans-serif"] } } } }</script>
+<style>body { font-family: 'Inter', sans-serif; background-color: #f6f7f8; } .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }</style>
+</head>
+<body>
+<div class="flex min-h-screen w-full overflow-hidden">
+    <aside class="w-64 bg-white border-r p-4 hidden md:flex flex-col">
+        <h1 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">construction</span> Ferretería Alisson</h1>
+        <nav class="space-y-1 flex-1">
+            <a href="/home" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">dashboard</span> Inicio</a>
+            <a href="/productos" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">inventory_2</span> Inventario</a>
+            <a href="/proveedores" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">groups</span> Proveedores</a>
+            <a href="/clientes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person_search</span> Clientes</a>
+            <a href="/usuarios" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">person</span> Usuarios</a>
+            <a href="/ventas/nueva" class="flex items-center gap-3 px-3 py-2 bg-primary/10 text-primary rounded-lg font-medium"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shopping_cart</span> Ventas</a>
+            <a href="/compras/nueva" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">local_shipping</span> Ingresos</a>
+            <a href="/reportes" class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg"><span class="material-symbols-outlined">bar_chart</span> Reportes</a>
+        </nav>
+        <div class="border-t pt-4 mt-auto">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg transition"><span class="material-symbols-outlined">logout</span> Cerrar Sesión</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 h-screen overflow-hidden">
+        
+        <div class="lg:col-span-2 flex flex-col gap-4 h-full overflow-y-auto pr-2">
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <h2 class="text-lg font-bold text-gray-900 mb-4">Datos de Venta</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cliente</label>
+                        <select id="selectCliente" class="w-full rounded-lg border-gray-300 text-sm focus:ring-primary focus:border-primary">
+                            <option th:each="c : ${clientes}" th:value="${c.idCliente}" th:text="${c.nombre}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Comprobante</label>
+                        <select id="selectComprobante" class="w-full rounded-lg border-gray-300 text-sm focus:ring-primary focus:border-primary">
+                            <option value="BOLETA">Boleta de Venta</option>
+                            <option value="FACTURA">Factura</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border shadow-sm flex-1">
+                <h2 class="text-lg font-bold text-gray-900 mb-4">Agregar Productos</h2>
+                <div class="flex flex-col gap-4">
+                    <div class="grid grid-cols-12 gap-3 items-end">
+                        <div class="col-span-6">
+                            <label class="block text-xs text-gray-500 mb-1">Producto</label>
+                            <select id="selectProducto" class="w-full rounded-lg border-gray-300 text-sm" onchange="actualizarPrecio()">
+                                <option value="">Seleccionar...</option>
+                                <option th:each="p : ${productos}" th:value="${p.idProducto}" th:text="${p.nombre + ' (Stock: ' + p.stock + ')'}" th:data-precio="${p.precio}" th:data-stock="${p.stock}"></option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs text-gray-500 mb-1">Precio</label>
+                            <input type="text" id="txtPrecio" class="w-full bg-gray-50 border-gray-300 rounded-lg text-sm text-gray-500" readonly>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs text-gray-500 mb-1">Cant.</label>
+                            <input type="number" id="txtCantidad" class="w-full border-gray-300 rounded-lg text-sm" value="1" min="1">
+                        </div>
+                        <div class="col-span-2">
+                            <button onclick="agregarProducto()" class="w-full bg-gray-900 text-white h-[38px] rounded-lg hover:bg-black flex items-center justify-center transition shadow-lg shadow-gray-200">
+                                <span class="material-symbols-outlined text-xl">add</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-1 h-full flex flex-col">
+            <div class="bg-white h-full rounded-xl border shadow-sm flex flex-col overflow-hidden">
+                <div class="p-5 border-b bg-gray-50">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">shopping_bag</span> Resumen
+                    </h3>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto p-0">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-400 uppercase bg-white sticky top-0">
+                            <tr>
+                                <th class="px-4 py-3">Item</th>
+                                <th class="px-2 py-3 text-center">Cant.</th>
+                                <th class="px-4 py-3 text-right">Subtotal</th>
+                                <th class="w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDetalles" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                    <div id="emptyState" class="flex flex-col items-center justify-center h-40 text-gray-400">
+                        <span class="material-symbols-outlined text-4xl mb-2">remove_shopping_cart</span>
+                        <p class="text-xs">Carrito vacío</p>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-gray-50 border-t mt-auto">
+                    <div class="flex justify-between items-end mb-6">
+                        <span class="text-gray-500 font-medium">Total a Pagar</span>
+                        <span class="text-3xl font-bold text-gray-900 tracking-tight" id="totalVenta">S/ 0.00</span>
+                    </div>
+                    <button onclick="guardarVenta()" class="w-full bg-primary text-white py-3.5 rounded-xl font-bold text-lg hover:bg-blue-600 shadow-lg shadow-blue-200 transition flex justify-center gap-2 items-center">
+                        <span>Confirmar Venta</span>
+                        <span class="material-symbols-outlined">check</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    let detalles = [];
+    let usuarioId = /*[[${usuarioId}]]*/ 1;
+
+    function actualizarPrecio() {
+        const select = document.getElementById("selectProducto");
+        const option = select.options[select.selectedIndex];
+        const precio = option.getAttribute("data-precio");
+        const stock = option.getAttribute("data-stock");
+        
+        document.getElementById("txtPrecio").value = precio ? precio : "";
+        const txtCantidad = document.getElementById("txtCantidad");
+        
+        if(stock) {
+            txtCantidad.setAttribute("max", stock);
+            if(parseInt(txtCantidad.value) > parseInt(stock)) txtCantidad.value = stock;
+        }
+    }
+
+    function agregarProducto() {
+        const select = document.getElementById("selectProducto");
+        const idProd = select.value;
+        const nombreProd = select.options[select.selectedIndex].text.split(' (')[0];
+        const precio = parseFloat(document.getElementById("txtPrecio").value);
+        const cantidad = parseInt(document.getElementById("txtCantidad").value);
+        const stock = parseInt(select.options[select.selectedIndex].getAttribute("data-stock"));
+
+        if (!idProd || cantidad < 1 || isNaN(precio)) return alert("Selecciona un producto válido");
+        if (cantidad > stock) return alert("Stock insuficiente (Max: " + stock + ")");
+
+        const existente = detalles.find(d => d.producto.idProducto == idProd);
+        if(existente) {
+            if(existente.cantidad + cantidad > stock) return alert("Excede stock disponible");
+            existente.cantidad += cantidad;
+            existente.subtotal = existente.cantidad * existente.precioUnitario;
+        } else {
+            const subtotal = precio * cantidad;
+            detalles.push({ producto: { idProducto: idProd }, cantidad, precioUnitario: precio, subtotal, nombreVisual: nombreProd });
+        }
+        renderizarTabla();
+    }
+
+    function renderizarTabla() {
+        const tbody = document.getElementById("tablaDetalles");
+        const emptyState = document.getElementById("emptyState");
+        tbody.innerHTML = "";
+        let total = 0;
+
+        if(detalles.length > 0) {
+            emptyState.style.display = 'none';
+            detalles.forEach((item, index) => {
+                total += item.subtotal;
+                tbody.innerHTML += `
+                    <tr class="bg-white group hover:bg-gray-50 transition">
+                        <td class="px-4 py-3 font-medium text-gray-800 truncate max-w-[120px]">${item.nombreVisual}</td>
+                        <td class="px-2 py-3 text-center text-gray-500 bg-gray-50 rounded-md mx-1">x${item.cantidad}</td>
+                        <td class="px-4 py-3 text-right font-bold text-gray-900">S/ ${item.subtotal.toFixed(2)}</td>
+                        <td class="px-2 py-3 text-center">
+                            <button onclick="eliminar(${index})" class="text-gray-300 hover:text-red-500 transition">
+                                <span class="material-symbols-outlined text-lg">delete</span>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        } else {
+            emptyState.style.display = 'flex';
+        }
+        document.getElementById("totalVenta").innerText = "S/ " + total.toFixed(2);
+    }
+
+    function eliminar(index) { detalles.splice(index, 1); renderizarTabla(); }
+
+    async function guardarVenta() {
+        if (detalles.length === 0) return alert("El carrito está vacío");
+        
+        const btn = document.querySelector("button[onclick='guardarVenta()']");
+        btn.disabled = true;
+
+        const venta = {
+            cliente: { idCliente: document.getElementById("selectCliente").value },
+            usuario: { idUsuario: usuarioId },
+            tipoComprobante: document.getElementById("selectComprobante").value,
+            detalles: detalles
+        };
+
+        try {
+            const res = await fetch('/api/ventas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(venta)
+            });
+
+            if (res.ok) {
+                alert("¡Venta registrada!");
+                window.location.href = "/productos";
+            } else {
+                throw new Error("Error en servidor");
+            }
+        } catch (e) {
+            alert("Error al registrar venta.");
+            btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>
